@@ -72,17 +72,8 @@ img{display:block;max-width:100%;height:auto}
 .about>*{grid-column:1/-1}
 .statement{padding:140px 0 80px}
 .statement h2{color:var(--red)}
-.statement.run{position:relative;isolation:isolate;height:100svh;display:flex;align-items:center;padding:0;margin:0 calc(var(--m)*-1);overflow:hidden}
-/* bone dot field, then a red halftone layer; both stream sideways as the sentence travels */
-.statement.run::before,.statement.run::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-size:20px 20px}
-.statement.run::before{background-image:radial-gradient(circle,rgba(242,241,236,.34) 1.2px,transparent 1.4px);
-  background-position:calc(var(--dot,0px)*.45) 0;opacity:.45}
-.statement.run::after{background-image:radial-gradient(circle,rgba(240,58,22,.95) 2.1px,transparent 2.5px);
-  background-position:calc(var(--dot,0px)*1.5) 0;
-  -webkit-mask-image:linear-gradient(to bottom,transparent 4%,#000 28%,#000 72%,transparent 96%);
-  mask-image:linear-gradient(to bottom,transparent 4%,#000 28%,#000 72%,transparent 96%);
-  opacity:calc(.16 + var(--vel,0)*.62)}
-.statement.run h2{position:relative;z-index:1;color:var(--bone);white-space:nowrap;flex:none;
+.statement.run{height:100svh;display:flex;align-items:center;padding:0;margin:0 calc(var(--m)*-1);width:calc(100% + var(--m)*2);overflow:hidden}
+.statement.run h2{color:var(--bone);white-space:nowrap;flex:none;
   font-size:clamp(80px,26vh,280px);line-height:1.25;padding:0 var(--m)}
 .about .bio{grid-column:6/13;font:500 clamp(22px,2.6vw,36px)/1.35 var(--d);letter-spacing:-.015em;margin-top:60px}
 .about .bio p+p{margin-top:24px;font:400 19px/1.6 var(--b);letter-spacing:0;max-width:56ch}
