@@ -8,8 +8,7 @@ const CONFIG = {
   statement: 'A demo that works once proves very little.',
   bio: [
     'I like the held-out set, the p95 and the number that has to move.',
-    'I am a computer science student at Graphic Era Hill University, specialising in AI and machine learning. I graduate in 2027 and I am open to relocating.',
-    'In 2026 I interned at ApexPlanet as a Python full-stack developer. I have also solved 350+ DSA problems, and hold the AWS Certified AI Practitioner and IBM generative AI with Python certificates.'
+    'I am a computer science student at Graphic Era Hill University, specialising in AI and machine learning. I graduate in 2027 and I am open to relocating.'
   ],
   // outcome text comes from the resume. {{TODO: confirm your role on each project}}
   projects: [
