@@ -115,17 +115,15 @@ const CONFIG = {
   gsap.to('.position, .intro', { yPercent: -60, ease: 'none', immediateRender: false, scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
   $$('.split').forEach(el => gsap.from(split(el), { yPercent: 115, duration: 1.1, ease: 'expo.out', stagger: .05, scrollTrigger: { trigger: el, start: 'top 88%' } }));
   /* horizontal moment: the statement travels sideways while pinned, leaning with scroll speed */
-  const line = $('#h-about'), statement = $('.statement');
-  statement.classList.add('run');
-  /* one line: it starts far past the right edge and travels left until it has fully passed */
-  const travel = () => innerWidth * 1.3 + line.scrollWidth;
+  const line = $('#h-about');
+  $('.statement').classList.add('run');
+  /* one line: it starts at the right edge and travels left until it has fully passed */
+  const travel = () => innerWidth + line.scrollWidth;
   const lean = gsap.quickTo(line, 'skewX', { duration: .5, ease: 'power3' });
-  gsap.fromTo(line, { x: () => innerWidth * 1.3 }, { x: () => -line.scrollWidth, ease: 'none',
+  gsap.fromTo(line, { x: () => innerWidth }, { x: () => -line.scrollWidth, ease: 'none',
     scrollTrigger: { trigger: '.statement', start: 'top top', end: () => '+=' + travel() * .42, scrub: .5, pin: true, invalidateOnRefresh: true,
       onUpdate: s => {
         lean(gsap.utils.clamp(-12, 12, s.getVelocity() / -220));
-        statement.style.setProperty('--dot', (s.progress * -1200).toFixed(1) + 'px');
-        statement.style.setProperty('--vel', gsap.utils.clamp(0, 1, Math.abs(s.getVelocity()) / 1400).toFixed(3));
       } } });
   ScrollTrigger.addEventListener('scrollEnd', () => lean(0));
   $$('.row').forEach(r => gsap.from(r.children, { y: 40, opacity: 0, duration: 1, ease: 'power3.out', stagger: .08, scrollTrigger: { trigger: r, start: 'top 90%' } }));
