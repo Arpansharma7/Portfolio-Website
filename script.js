@@ -20,10 +20,7 @@ const CONFIG = {
       outcome: '90% recall@5 over 150 PDFs. Manually assessed hallucination rate fell from 28% to 6%.' },
     { title: 'AI Browser Agent', url: 'https://github.com/Arpansharma7/ai-browser-agent/', image: 'assets/agent.svg', role: 'Architecture',
       stack: 'asyncio, browser-use, httpx, Chrome DevTools Protocol',
-      outcome: 'An async agent runtime for browser tasks, targeting 94%+ verified completion across 1,000 workflows.' },
-    { title: 'ApexPlanet API', url: '', image: 'assets/api.svg', role: 'Python full-stack intern, Aug to Sep 2026',
-      stack: 'Django, MySQL, REST, Postman',
-      outcome: '18 endpoints shipped. p95 latency went from 480 ms to 190 ms after indexing and schema work.' }
+      outcome: 'An async agent runtime for browser tasks, targeting 94%+ verified completion across 1,000 workflows.' }
   ],
   stack: {
     'Languages and data': ['Python','SQL','Java','Pandas','NumPy'],
