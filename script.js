@@ -54,15 +54,26 @@ const CONFIG = {
       <span class="num">0${i + 1}</span>
       <div><h3>${p.url ? `<a href="${p.url}">${p.title}</a>` : p.title}</h3>
         <p class="meta">${p.role}<br>${p.stack}</p></div>
-      <div class="what"><p class="outcome">${p.outcome}</p>
+      <div class="what"><p class="outcome">${p.outcome.replace(/(\d+)%/g, '<b class="n" data-to="$1">$1</b>%')}</p>
         ${p.url ? `<a class="go u" href="${p.url}" aria-label="Read the source of ${p.title}">Read the source</a>` : ''}
         <img class="thumb" src="${p.image}" alt="Diagram of the ${p.title} pipeline" width="640" height="440" loading="lazy"></div>
     </li>`).join('');
   $('.bio').innerHTML = CONFIG.bio.map(t => `<p>${t}</p>`).join('');
   $('.stack').innerHTML = Object.entries(CONFIG.stack).map(([k, v]) =>
-    `<div><dt>${k}</dt><dd>${v.map(x => `<span>${x}</span>`).join(' ')}</dd></div>`).join('');
+    `<div><dt>${k}</dt><dd>${v.map(x => `<span><i>${x}</i></span>`).join(' ')}</dd></div>`).join('');
   $('.repos').innerHTML = CONFIG.repos.map(([n, u, d]) => `<li><a class="u" href="${u}">${n}</a><span>${d}</span></li>`).join('');
   $('.links').innerHTML = CONFIG.links.map(([n, u]) => `<li><a class="u" href="${u}">${n}</a></li>`).join('');
+
+  /* copy the email without opening a mail app */
+  const copy = document.createElement('button');
+  copy.type = 'button'; copy.className = 'copy'; copy.textContent = 'Copy email';
+  copy.setAttribute('aria-live', 'polite');
+  $('.mail').after(copy);
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(CONFIG.email); copy.textContent = 'Copied'; }
+    catch { copy.textContent = 'Could not copy'; }
+    setTimeout(() => copy.textContent = 'Copy email', 2000);
+  });
 
   window.__booted = true;
   if (!window.gsap || !window.ScrollTrigger) { root.classList.remove('js'); return; }
@@ -148,6 +159,28 @@ const CONFIG = {
     }));
     head.addEventListener('pointerleave', rest);
   }
+  /* bio: words light up as you read down */
+  const bio = $('.bio p');
+  bio.innerHTML = bio.textContent.split(' ').map(w => `<span class="lw">${w}</span>`).join(' ');
+  gsap.fromTo($$('.lw', bio), { opacity: .15 }, { opacity: 1, stagger: .1, ease: 'none',
+    scrollTrigger: { trigger: bio, start: 'top 85%', end: 'bottom 50%', scrub: true } });
+
+  /* stack and repos: the rule draws across, then the items rise */
+  $$('.stack>div').forEach(d => {
+    gsap.timeline({ scrollTrigger: { trigger: d, start: 'top 88%' } })
+      .fromTo(d, { '--line': 0 }, { '--line': 1, duration: 1, ease: 'expo.inOut' })
+      .from($$('i', d), { y: 50, rotation: 8, opacity: 0, duration: .8, ease: 'back.out(1.7)', stagger: .07 }, .3);
+  });
+  gsap.from('.repos li', { x: -60, opacity: 0, duration: .9, ease: 'expo.out', stagger: .1, scrollTrigger: { trigger: '.repos', start: 'top 85%' } });
+
+  /* work: the measured percentages count up */
+  $$('.outcome .n').forEach(b => {
+    const v = { n: 0 };
+    b.textContent = 0;
+    gsap.to(v, { n: +b.dataset.to, duration: 1.6, ease: 'power2.out', onUpdate: () => b.textContent = Math.round(v.n),
+      scrollTrigger: { trigger: b, start: 'top 85%' } });
+  });
+
   ScrollTrigger.sort(); ScrollTrigger.refresh();
 
   if (!fine) return;
@@ -165,7 +198,7 @@ const CONFIG = {
     const w = peek.offsetWidth, h = w * 440 / 640;
     px(Math.min(x + 28, innerWidth - w - 16)); py(Math.min(Math.max(y - h / 2, 16), innerHeight - h - 16));
     tx(gsap.utils.clamp(-14, 14, (x - lastX) * .8)); ty((y / innerHeight - .5) * -14); lastX = x;
-    ring.classList.toggle('on', !!e.target.closest('a'));
+    ring.classList.toggle('on', !!e.target.closest('a, button'));
   }, { passive: true });
   const show = r => {
     if (img.getAttribute('src') !== r.dataset.image) { img.src = r.dataset.image; peek.classList.remove('wipe'); void peek.offsetWidth; peek.classList.add('wipe'); }
@@ -178,7 +211,7 @@ const CONFIG = {
     r.addEventListener('focusin', () => { const b = r.getBoundingClientRect(); gsap.set(peek, { x: innerWidth * .6, y: Math.max(16, b.top - 40) }); show(r); });
     r.addEventListener('focusout', hide);
   });
-  addEventListener('scroll', () => { const r = $('.row:hover'); r ? show(r) : hide(); ring.classList.toggle('on', !!$('a:hover')); }, { passive: true });
+  addEventListener('scroll', () => { const r = $('.row:hover'); r ? show(r) : hide(); ring.classList.toggle('on', !!$('a:hover, button:hover')); }, { passive: true });
   $$('.magnetic').forEach(b => {
     const x = q(b,'x',.5), y = q(b,'y',.5);
     b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); x((e.clientX - r.left - r.width / 2) * .25); y((e.clientY - r.top - r.height / 2) * .4); });
