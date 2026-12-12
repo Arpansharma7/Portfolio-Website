@@ -1,59 +1,34 @@
 "use client"
 
-/* eslint-disable @typescript-eslint/no-explicit-any -- Three.js is loaded from a CDN script, so it is untyped */
-/* eslint-disable react-hooks/immutability -- initThreeJS is only called from the effect's script onload, after mount */
-
 import { useEffect, useRef } from "react"
-
-declare global {
-  interface Window {
-    THREE: any
-  }
-}
+import * as THREE from "three"
 
 export function ShaderAnimation() {
   const containerRef = useRef<HTMLDivElement>(null)
+  const cleanupRef = useRef<(() => void) | null>(null)
   const sceneRef = useRef<{
-    camera: any
-    scene: any
-    renderer: any
-    uniforms: any
+    camera: THREE.Camera
+    scene: THREE.Scene
+    renderer: THREE.WebGLRenderer
+    uniforms: {
+      time: { value: number }
+      resolution: { value: THREE.Vector2 }
+    }
     animationId: number | null
   }>({
-    camera: null,
-    scene: null,
-    renderer: null,
-    uniforms: null,
+    camera: null as unknown as THREE.Camera,
+    scene: null as unknown as THREE.Scene,
+    renderer: null as unknown as THREE.WebGLRenderer,
+    uniforms: null as unknown as {
+      time: { value: number }
+      resolution: { value: THREE.Vector2 }
+    },
     animationId: null,
   })
 
-  useEffect(() => {
-    // Load Three.js dynamically
-    const script = document.createElement("script")
-    script.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/89/three.min.js"
-    script.onload = () => {
-      if (containerRef.current && window.THREE) {
-        initThreeJS()
-      }
-    }
-    document.head.appendChild(script)
-
-    return () => {
-      // Cleanup
-      if (sceneRef.current.animationId) {
-        cancelAnimationFrame(sceneRef.current.animationId)
-      }
-      if (sceneRef.current.renderer) {
-        sceneRef.current.renderer.dispose()
-      }
-      document.head.removeChild(script)
-    }
-  }, [])
-
   function initThreeJS() {
-    if (!containerRef.current || !window.THREE) return
+    if (!containerRef.current) return
 
-    const THREE = window.THREE
     const container = containerRef.current
 
     // Clear any existing content
@@ -67,12 +42,12 @@ export function ShaderAnimation() {
     const scene = new THREE.Scene()
 
     // Create geometry
-    const geometry = new THREE.PlaneBufferGeometry(2, 2)
+    const geometry = new THREE.PlaneGeometry(2, 2)
 
     // Define uniforms
     const uniforms = {
-      time: { type: "f", value: 1.0 },
-      resolution: { type: "v2", value: new THREE.Vector2() },
+      time: { value: 1.0 },
+      resolution: { value: new THREE.Vector2() },
     }
 
     // Vertex shader
@@ -160,15 +135,49 @@ export function ShaderAnimation() {
     onWindowResize()
     window.addEventListener("resize", onWindowResize, false)
 
-    // Animation loop
+    // Animation loop, paused while the section is offscreen
+    let running = false
     const animate = () => {
+      if (!running) return
       sceneRef.current.animationId = requestAnimationFrame(animate)
       uniforms.time.value += 0.05
       renderer.render(scene, camera)
     }
+    const start = () => {
+      if (running) return
+      running = true
+      animate()
+    }
+    const stop = () => {
+      running = false
+      if (sceneRef.current.animationId) {
+        cancelAnimationFrame(sceneRef.current.animationId)
+        sceneRef.current.animationId = null
+      }
+    }
 
-    animate()
+    start()
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) start()
+      else stop()
+    })
+    observer.observe(container)
+
+    cleanupRef.current = () => {
+      stop()
+      observer.disconnect()
+      window.removeEventListener("resize", onWindowResize)
+      renderer.dispose()
+    }
   }
+
+  useEffect(() => {
+    if (!containerRef.current) return
+    initThreeJS()
+    return () => {
+      cleanupRef.current?.()
+    }
+  }, [])
 
   return (
     <div

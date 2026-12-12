@@ -29,4 +29,4 @@ The title and meta tags live in `index.html`.
 ## Notes
 - The shader-lines animation is the background of the About section (statement, bio, stack, GitHub projects): a viewport-sized sticky layer behind the content.
 - `assets/` at the repo root is the original media source; Vite serves the copies in `public/assets/`.
-- The shader-lines component loads Three.js from a CDN at runtime (as provided); the hero uses the `three` npm package.
+- The shader-lines component and the hero both use the `three` npm package (a single copy is bundled).

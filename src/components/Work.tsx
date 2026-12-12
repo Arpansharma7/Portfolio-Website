@@ -62,6 +62,7 @@ export function Work() {
                 width={640}
                 height={440}
                 loading="lazy"
+                decoding="async"
               />
             </div>
           </li>
