@@ -1,28 +1,32 @@
-# Portfolio 
+# Portfolio
 
-**Run:** open `index.html`, or `python3 -m http.server` and visit localhost:8000. No build step.
+React + TypeScript + Vite + Tailwind CSS v4 + shadcn/ui. The original static site
+(`index.html` / `script.js` / `hero.js` / `styles.css`) has been ported into this app.
 
-**Edit:** all page strings and project data are in `CONFIG` at the top of `script.js`.
-The title and meta tags, the `<noscript>` line, contact copy and section headings are in
-`index.html`.
+**Run:** `npm install` then `npm run dev`. Build with `npm run build`, preview with `npm run preview`.
 
-**Swap a project:** edit its entry in `CONFIG.projects` (3 to 5 works well).
-**Swap an image:** put a 640x440 file in `assets/` and point `image` at it.
-The current images are drawn diagrams, not screenshots. `assets/og.png` is the share image.
+**Edit:** all page strings and project data are in `src/data/config.ts`.
+The title and meta tags live in `index.html`.
+
+## Structure
+- `src/App.tsx` - page composition (loader, header, main sections, shader demo, cursors)
+- `src/components/` - Header, Hero, About, Work, Contact
+- `src/components/ui/` - shadcn/ui components, including `shader-lines.tsx`
+- `src/lib/hero.ts` - WebGL hero (ink-tank shader behind the name)
+- `src/lib/site.ts` - GSAP + Lenis scroll choreography, cursor, preloader
+- `src/pages/demo.tsx` - standalone demo of the shader-lines component (not routed)
+- `src/index.css` - Tailwind entry plus the portfolio design system
+- `public/assets/` - favicon, OG image and project diagrams
+- `components.json` - shadcn config (`@/components/ui` is the UI folder)
 
 ## Design system
-- Colour: #0B0B0C near-black (hero, about, row hover), #F4F1E8 bone (work), #F03A16 vermillion (all accents, contact). Three CSS variables at the top of `styles.css`.
+- Colour: #0B0B0C near-black (hero, about, row hover), #F4F1E8 bone (work), #F03A16 vermillion (all accents, contact). Three CSS variables at the top of the design system block in `src/index.css`.
 - Type: Poppins 500/600 display, DM Sans 400/500 body
 - Layout: full-colour sections, left-set headings, offset columns, oversized name and email
 - Detail: square corners, thick underlines, light grain
 - Motion: particle shockwave and scroll break-apart, colour-flood rows, sideways statement, dodging letters
 
-## Waiting on you
-1. Confirm your role on the three projects ("Engineering" / "Architecture" are my wording).
-2. AI Browser Agent: the resume gives targets only. Replace with measured results when you have them.
-   Also check the "753 billion parameter" line on the resume.
-3. After deploying: make `og:image` absolute and add `og:url`.
-4. Optional: X handle in `CONFIG.links`.
-
-## Left out on purpose
-Blog posts, phone number, card rows, logo strip, testimonials, pricing and badges.
+## Notes
+- The shader-lines animation is the background of the About section (statement, bio, stack, GitHub projects): a viewport-sized sticky layer behind the content.
+- `assets/` at the repo root is the original media source; Vite serves the copies in `public/assets/`.
+- The shader-lines component loads Three.js from a CDN at runtime (as provided); the hero uses the `three` npm package.
